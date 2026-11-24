@@ -93,7 +93,7 @@ def query(
             get_embedder(settings),
             _open_store(settings),
             get_generator(settings),
-            settings.min_score,
+            settings.effective_min_score,
         )
     except httpx.HTTPError as exc:
         _ollama_hint(exc, settings)

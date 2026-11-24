@@ -146,7 +146,7 @@ def create_app(
             services.embedder,
             services.store,
             services.generator,
-            settings.min_score,
+            settings.effective_min_score,
         )
 
     return app

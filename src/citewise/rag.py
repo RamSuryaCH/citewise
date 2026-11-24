@@ -67,7 +67,7 @@ def answer(
 
     The generator is not called when no retrieved chunk clears ``min_score``.
     """
-    query_vector = embedder.embed([question])[0]
+    query_vector = embedder.embed_query(question)
     relevant: Sequence[Hit] = [
         hit for hit in store.query(query_vector, k) if hit.score >= min_score
     ]

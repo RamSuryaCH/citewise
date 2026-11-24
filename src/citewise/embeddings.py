@@ -25,7 +25,11 @@ class Embedder(Protocol):
     name: str
 
     def embed(self, texts: Sequence[str]) -> list[list[float]]:
-        """Return one vector per input text, in order."""
+        """Embed documents (chunks). Return one vector per input text, in order."""
+        ...
+
+    def embed_query(self, text: str) -> list[float]:
+        """Embed a search query."""
         ...
 
 
@@ -44,6 +48,9 @@ class MockEmbedder:
 
     def embed(self, texts: Sequence[str]) -> list[list[float]]:
         return [self._embed_one(text) for text in texts]
+
+    def embed_query(self, text: str) -> list[float]:
+        return self._embed_one(text)
 
     def _bucket(self, key: str) -> int:
         digest = hashlib.blake2b(key.encode("utf-8"), digest_size=8).digest()
@@ -77,6 +84,14 @@ class OllamaEmbedder:
         self._client = client or httpx.Client(timeout=timeout)
 
     def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        return self._embed(texts)
+
+    def embed_query(self, text: str) -> list[float]:
+        # nomic-embed-text documents "search_query:"/"search_document:" prefixes. On the
+        # eval set they narrowed the gap between relevant and off-topic scores, so we omit them.
+        return self._embed([text])[0]
+
+    def _embed(self, texts: Sequence[str]) -> list[list[float]]:
         if not texts:
             return []
         response = self._client.post(

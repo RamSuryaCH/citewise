@@ -62,3 +62,8 @@ def test_ollama_embedder_rejects_unexpected_payload() -> None:
     embedder = OllamaEmbedder("http://ollama.test", "m", client=client)
     with pytest.raises(RuntimeError):
         embedder.embed(["a"])
+
+
+def test_mock_query_embedding_matches_document_embedding():
+    embedder = MockEmbedder()
+    assert embedder.embed_query("token bucket") == embedder.embed(["token bucket"])[0]
