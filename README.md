@@ -1,15 +1,26 @@
 # citewise
 
-**RAG with citations you can check.** citewise is a small, local-first retrieval-augmented
-generation service. You index Markdown, text and PDF files; you ask a question; you get an answer
-whose claims point at numbered citations, and every citation carries the source file, the page
-(for PDFs) or character offsets, the similarity score and a snippet, so you can open the
-document and check it. When nothing relevant is indexed, it says so instead of guessing.
+**Local-first RAG with citations you can check: every answer points to the file, page or character offsets, and score it came from, and it refuses when nothing relevant is indexed.**
 
-Everything runs on a laptop: [Ollama](https://ollama.com) for embeddings and generation,
-[Chroma](https://www.trychroma.com) as an embedded vector store, FastAPI for the HTTP API.
-There are no paid APIs and no API keys. A deterministic mock embedder and an extractive mock
-generator let the tests and the demo run with no model at all.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB.svg)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688.svg)
+![Chroma](https://img.shields.io/badge/Chroma-vector%20store-FF6F61.svg)
+![Ollama](https://img.shields.io/badge/Ollama-local%20models-000000.svg)
+![Swift 5.9+](https://img.shields.io/badge/Swift-5.9%2B%20SwiftUI%20client-F05138.svg)
+
+![citewise demo: ingest and a cited query with Ollama](docs/demo.gif)
+
+*Real recording, not mocked: Ollama `nomic-embed-text` + `llama3.2:3b` on the sample corpus; the second question is refused. Script: [docs/demo.sh](docs/demo.sh).*
+
+## At a glance
+
+- **What it does:** indexes Markdown, text and PDF files, then answers questions with `[n]` citations. Each citation gives the source file, the PDF page or character offsets, the similarity score and a snippet. If nothing scores above the threshold, it refuses without calling the LLM.
+- **Stack:** Python 3.12, FastAPI, Chroma (embedded vector store, cosine), Ollama for embeddings and generation, pypdf.
+- **Eval:** Ollama `nomic-embed-text`: hit@1 1.00, MRR 1.00 on 27 questions; 6/6 off-topic questions refused. The corpus is small and self-written.
+- **Tests:** 65 pytest tests; `ruff` check and format are clean.
+- **Apple client:** SwiftUI macOS/iOS app in `apple/`. Not yet tested on a Mac. The core library is unit-tested on Linux (24 Swift tests).
+- **Fully local:** runs on a laptop with no API keys and no paid APIs.
 
 ## Architecture
 
@@ -54,18 +65,18 @@ cd citewise
 make install            # creates .venv and installs citewise with dev tools
 ```
 
-### With the mock providers (no model needed)
+### Mock path (no model needed)
 
 ```bash
 export CITEWISE_EMBEDDER=mock CITEWISE_GENERATOR=mock
 .venv/bin/citewise ingest eval/corpus
 .venv/bin/citewise query "What is the weakness of a fixed window counter?"
-make run-mock           # API on http://127.0.0.1:8000, docs at /docs
 ```
 
-The mock is for tests and demos. It matches words, not meaning (see the eval numbers below).
+For the API, run `make run-mock` (http://127.0.0.1:8000, docs at `/docs`). The mock matches
+words, not meaning, so its eval numbers are lower (see [Evaluation](#evaluation)).
 
-### With Ollama (real local models)
+### Ollama path (real local models)
 
 ```bash
 brew install ollama     # or download the app from ollama.com
@@ -167,11 +178,23 @@ How to read these honestly:
 
 - The corpus is small and its topics are far apart, so perfect retrieval with a real embedding
   model is expected here; it is a regression check, not a benchmark.
-- The Ollama threshold of 0.50 was picked by looking at this same set: the lowest in-scope top
-  score was 0.513 and the highest off-topic top score was 0.491. That margin is thin and was
-  tuned on the data it is reported on, so expect to recalibrate on your own documents.
+- The Ollama run varies slightly between runs on CPU. Across reruns on 24 Nov 2026, the lowest
+  in-scope top score was 0.513–0.515 and the highest off-topic top score was 0.490–0.492. The
+  0.50 threshold sits in that thin gap. It was picked by looking at this same set, so expect to
+  recalibrate on your own documents.
 - The mock embedder cannot tell off-topic from in-scope questions reliably (in-scope top scores
   range from 0.15 to 0.46, off-topic ones reach 0.23); its threshold only exists so the demo answers.
+
+## Apple client
+
+A SwiftUI app in [`apple/CitewiseClient`](apple/CitewiseClient) that asks `/query` on a configurable
+base URL. `[n]` markers in the answer are tappable links to a citation list showing source, page or
+offsets, score and snippet. It has loading, error with retry, and refusal states.
+
+**Status: Not yet tested on a Mac.** The core library (`CitewiseCore`) is unit-tested on Linux.
+Details and run steps: [apple/CitewiseClient/README.md](apple/CitewiseClient/README.md).
+
+On-device embeddings are a roadmap item. The repo has only a protocol stub.
 
 ## Design decisions
 
@@ -196,21 +219,15 @@ How to read these honestly:
 - **Mock providers.** Tests inject a deterministic embedder and generator through
   `create_app(...)`, so the suite is fast, offline and does not depend on model behaviour.
 
-## Tests and linting
+## Honest limits
 
-```bash
-make test    # pytest, all with mock providers and in-memory Chroma
-make lint    # ruff check + ruff format --check
-```
-
-The tests cover chunking (offsets, overlap, boundaries), loaders (Markdown, text, PDF, rejected
-types), the mock embedder, retrieval ordering, delete and re-ingest in Chroma, citation numbering
-and the refusal path (the generator is never called), every API endpoint, the metric maths, and
-a smoke run of the eval script.
-
-## Limits and roadmap
-
-- Citations list every chunk that passed the threshold; the generator may not reference all of
+- **Apple client not yet built or run on a Mac.** Only `CitewiseCore` has been built and tested,
+  on Linux. The SwiftUI views have not been type-checked.
+- **On-device embeddings are not implemented.** Only a protocol stub exists.
+- **The refusal threshold was tuned on the same small eval set** it is reported on. Recalibrate
+  on your own documents.
+- **No Docker setup is provided.** Setup is the local Python and Ollama steps above.
+- Citations list every chunk that passed the threshold. The generator may not reference all of
   them, and a 3B model sometimes places `[n]` markers loosely. Checking that each marker is
   supported by its passage is not implemented yet.
 - Dense retrieval only. Hybrid BM25 + vector search with reciprocal rank fusion, and a
@@ -220,6 +237,19 @@ a smoke run of the eval script.
 - The eval set is small and self-written; a larger, harder set with near-duplicate documents
   would be more informative.
 - Answers are not streamed.
+
+## Tests
+
+```bash
+make test    # pytest, all with mock providers and in-memory Chroma
+make lint    # ruff check + ruff format --check
+cd apple/CitewiseClient && swift test   # 24 XCTest cases for CitewiseCore
+```
+
+The pytest suite covers chunking (offsets, overlap, boundaries), loaders (Markdown, text, PDF,
+rejected types), the mock embedder, retrieval ordering, delete and re-ingest in Chroma, citation
+numbering and the refusal path (the generator is never called), every API endpoint, the metric
+maths, and a smoke run of the eval script.
 
 ## Author
 
