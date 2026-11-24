@@ -1,0 +1,9 @@
+TCP connection setup and teardown
+
+TCP is a connection-oriented transport protocol. Before any application data flows, the client and server perform a three-way handshake. The client sends a SYN segment with its initial sequence number. The server replies with SYN-ACK, acknowledging the client's sequence number and sending its own. The client answers with ACK, and the connection is established. The handshake costs one round trip before data can be sent, which is one reason HTTP/3 moved to QUIC over UDP.
+
+Sequence numbers let the receiver put segments back in order and detect missing data. Lost segments are retransmitted after a timeout or after duplicate acknowledgements signal a gap.
+
+Closing a connection normally takes four segments: each side sends FIN and receives an ACK, because each direction is closed independently. The side that closes first enters the TIME_WAIT state for about two maximum segment lifetimes so that delayed packets from the old connection cannot be mistaken for a new one. A RST segment aborts a connection immediately without the graceful close.
+
+Flow control uses the receive window advertised by the receiver so a fast sender cannot overrun a slow receiver. Congestion control, such as slow start and congestion avoidance, limits the sender based on signs of network congestion like packet loss.

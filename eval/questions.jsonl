@@ -1,0 +1,27 @@
+{"question": "What does the no-cache directive actually do?", "expected_source": "http-caching.md"}
+{"question": "How does a server tell the browser a cached file has not changed so no body is resent?", "expected_source": "http-caching.md"}
+{"question": "Why do bundled JavaScript files have a hash in their filename?", "expected_source": "http-caching.md"}
+{"question": "When does git merge produce a fast-forward instead of a merge commit?", "expected_source": "git-branching.md"}
+{"question": "What is detached HEAD state?", "expected_source": "git-branching.md"}
+{"question": "Why should you avoid rebasing commits that teammates already pulled?", "expected_source": "git-branching.md"}
+{"question": "How do I keep one project's packages isolated from the system interpreter?", "expected_source": "python-virtualenvs.md"}
+{"question": "Should the .venv folder be committed to the repository?", "expected_source": "python-virtualenvs.md"}
+{"question": "What is pipx used for?", "expected_source": "python-virtualenvs.md"}
+{"question": "How does HNSW find nearest neighbours quickly?", "expected_source": "vector-search.md"}
+{"question": "When is dot product the same as cosine similarity?", "expected_source": "vector-search.md"}
+{"question": "Why combine BM25 keyword search with embeddings?", "expected_source": "vector-search.md"}
+{"question": "Describe the three-way handshake that opens a connection.", "expected_source": "tcp-handshake.txt"}
+{"question": "What is the TIME_WAIT state for?", "expected_source": "tcp-handshake.txt"}
+{"question": "How does a receiver stop a fast sender from overwhelming it?", "expected_source": "tcp-handshake.txt"}
+{"question": "How many bytes does a Telugu character take in UTF-8?", "expected_source": "unicode-utf8.md"}
+{"question": "Why does cafe with an accent show up as garbled characters like cafÃ©?", "expected_source": "unicode-utf8.md"}
+{"question": "Why is the length of an emoji string 2 in JavaScript?", "expected_source": "unicode-utf8.md"}
+{"question": "What is the weakness of a fixed window counter?", "expected_source": "rate-limiting.md"}
+{"question": "How does the token bucket allow short bursts?", "expected_source": "rate-limiting.md"}
+{"question": "Which status code should an API return when a client sends too many requests?", "expected_source": "rate-limiting.md"}
+{"question": "Why is SHA-256 a bad choice for storing user passwords?", "expected_source": "password-hashing.md"}
+{"question": "What is the difference between a salt and a pepper?", "expected_source": "password-hashing.md"}
+{"question": "Which algorithm won the Password Hashing Competition?", "expected_source": "password-hashing.md"}
+{"question": "How do I keep database files when a container is deleted?", "expected_source": "containers.pdf"}
+{"question": "Why do containers start faster than virtual machines?", "expected_source": "containers.pdf"}
+{"question": "How can I make my image smaller using separate build stages?", "expected_source": "containers.pdf"}
