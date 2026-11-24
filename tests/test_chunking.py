@@ -71,3 +71,12 @@ def test_pages_are_carried_and_indexes_are_global() -> None:
 def test_invalid_parameters_are_rejected(size: int, overlap: int) -> None:
     with pytest.raises(ValueError):
         chunk_text("some text", size=size, overlap=overlap)
+
+
+def test_overlapping_chunks_start_on_word_boundaries():
+    text = " ".join(f"word{i}" for i in range(400))
+    chunks = chunk_text(text, size=120, overlap=30)
+    assert len(chunks) > 3
+    for chunk in chunks[1:]:
+        assert text[chunk.start - 1].isspace()
+        assert text[chunk.start : chunk.end] == chunk.text

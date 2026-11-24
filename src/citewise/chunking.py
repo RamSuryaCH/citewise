@@ -52,8 +52,18 @@ def _spans(text: str, size: int, overlap: int) -> list[tuple[int, int]]:
             spans.append((start, start + len(stripped)))
         if cut >= n:
             break
-        pos = cut - overlap
+        pos = _snap_to_word(text, cut - overlap, cut)
     return spans
+
+
+def _snap_to_word(text: str, pos: int, limit: int) -> int:
+    """Move ``pos`` forward to the start of the next word so overlaps never begin mid-word."""
+    if pos <= 0 or text[pos - 1].isspace():
+        return pos
+    for idx in range(pos, limit):
+        if text[idx].isspace():
+            return idx + 1
+    return pos
 
 
 def chunk_segments(

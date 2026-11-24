@@ -45,10 +45,12 @@ class MockGenerator:
 
     def generate(self, question: str, hits: Sequence[Hit]) -> str:
         terms = set(tokenize(question))
-        parts = [
-            f"{_best_sentence(hit.text, terms)} [{marker}]"
-            for marker, hit in enumerate(hits[:MAX_MOCK_CITATIONS], start=1)
-        ]
+        parts: list[str] = []
+        for marker, hit in enumerate(hits[:MAX_MOCK_CITATIONS], start=1):
+            sentence = _best_sentence(hit.text, terms)
+            # Always use the top hit; later hits only if they share a word with the question.
+            if marker == 1 or terms & set(tokenize(sentence)):
+                parts.append(f"{sentence} [{marker}]")
         return " ".join(parts)
 
 
