@@ -258,3 +258,7 @@ Ram Surya Chelluboyina ([@RamSuryaCH](https://github.com/RamSuryaCH)). MIT licen
 
 The sample corpus in `eval/corpus/` was written for this project and is covered by the same
 license.
+
+## Off Campus
+
+Built for GrowthX x AWS Developers Off Campus. Off Campus code: `PXKN2X`.
