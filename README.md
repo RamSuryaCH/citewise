@@ -261,4 +261,4 @@ license.
 
 ## Off Campus
 
-Built for GrowthX x AWS Developers Off Campus. Off Campus code: `PXKN2X`.
+Built for GrowthX x AWS Developers Off Campus.
